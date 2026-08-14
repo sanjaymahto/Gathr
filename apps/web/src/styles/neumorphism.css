@@ -1,0 +1,207 @@
+/* Soft neumorphism for interactive chrome (not paper/notebook surfaces) */
+
+:root {
+  --neo-bg: var(--color-surface);
+  --neo-light: #ffffff;
+  --neo-dark: #b8becc;
+  --neo-focus: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.dark {
+  --neo-light: #3a3f4d;
+  --neo-dark: #0a0b0f;
+}
+
+.neo {
+  border: 1px solid transparent;
+  box-shadow:
+    6px 6px 14px var(--neo-dark),
+    -6px -6px 14px var(--neo-light);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.neo:not([class*='bg-']) {
+  background: var(--neo-bg);
+}
+
+.neo-sm {
+  border: 1px solid transparent;
+  box-shadow:
+    3px 3px 8px var(--neo-dark),
+    -3px -3px 8px var(--neo-light);
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.neo-sm:not([class*='bg-']) {
+  background: var(--neo-bg);
+}
+
+.neo-inset {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light);
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.neo-selected {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  color: var(--color-accent);
+  font-weight: 600;
+  box-shadow:
+    inset 3px 3px 8px var(--neo-dark),
+    inset -3px -3px 8px var(--neo-light);
+}
+
+.neo-hover:hover {
+  box-shadow:
+    8px 8px 18px var(--neo-dark),
+    -8px -8px 18px var(--neo-light);
+}
+
+/* Feed / My Space article tiles — stronger soft raise so it reads in grids */
+.neo-card {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  box-shadow:
+    8px 8px 18px var(--neo-dark),
+    -8px -8px 18px var(--neo-light);
+  transition:
+    box-shadow 200ms ease,
+    transform 200ms ease,
+    background-color 200ms ease;
+}
+
+.neo-card:hover {
+  box-shadow:
+    11px 11px 24px var(--neo-dark),
+    -11px -11px 24px var(--neo-light);
+  transform: translateY(-2px);
+}
+
+.dark .neo-card {
+  box-shadow:
+    8px 8px 20px rgba(0, 0, 0, 0.65),
+    -6px -6px 16px rgba(58, 63, 77, 0.55);
+}
+
+.dark .neo-card:hover {
+  box-shadow:
+    12px 12px 28px rgba(0, 0, 0, 0.75),
+    -8px -8px 20px rgba(58, 63, 77, 0.65);
+}
+
+.neo-press:active:not(:disabled) {
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light);
+  transform: translateY(0.5px);
+}
+
+.neo-focus:focus-visible {
+  outline: 2px solid var(--neo-focus);
+  outline-offset: 2px;
+}
+
+.neo-icon {
+  border: 1px solid transparent;
+  box-shadow:
+    2px 2px 5px var(--neo-dark),
+    -2px -2px 5px var(--neo-light);
+  transition:
+    box-shadow 140ms ease,
+    transform 140ms ease,
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+.neo-icon:not([class*='bg-']) {
+  background: var(--neo-bg);
+}
+
+.neo-icon:hover:not(:disabled) {
+  box-shadow:
+    3px 3px 7px var(--neo-dark),
+    -3px -3px 7px var(--neo-light);
+}
+
+.neo-icon:active:not(:disabled),
+.neo-icon[aria-pressed='true'] {
+  box-shadow:
+    inset 2px 2px 5px var(--neo-dark),
+    inset -2px -2px 5px var(--neo-light);
+}
+
+/* Soft status / tag chips that sit on neo surfaces */
+.neo-pill {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  box-shadow:
+    inset 2px 2px 5px var(--neo-dark),
+    inset -2px -2px 5px var(--neo-light);
+}
+
+/* Soften neo on paper only when no solid fill is set */
+.paper-sheet .neo:not([class*='bg-']),
+.paper-sheet .neo-sm:not([class*='bg-']),
+.paper-sheet .neo-inset:not([class*='bg-']),
+.paper-sheet .neo-pill:not([class*='bg-']),
+.paper-sheet .neo-icon:not([class*='bg-']) {
+  box-shadow: none;
+  border-color: var(--color-border);
+  background: color-mix(in srgb, var(--paper-bg, var(--color-surface-card)) 88%, transparent);
+}
+
+/* Auth screens — dark panel clay so neo reads on login/signup */
+.auth-neo {
+  --neo-bg: #16141f;
+  --neo-light: #2e2b3c;
+  --neo-dark: #08070c;
+  --neo-focus: rgba(167, 139, 250, 0.55);
+  color-scheme: dark;
+}
+
+.auth-neo .neo-cta {
+  box-shadow:
+    5px 5px 14px var(--neo-dark),
+    -3px -3px 10px rgba(167, 139, 250, 0.18);
+  transition: box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+.auth-neo .neo-cta:hover:not(:disabled) {
+  box-shadow:
+    6px 6px 16px var(--neo-dark),
+    -4px -4px 12px rgba(167, 139, 250, 0.28);
+}
+
+.auth-neo .neo-cta:active:not(:disabled) {
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.4);
+  transform: translateY(0.5px);
+}
+
+.auth-neo input.neo-inset,
+.auth-neo textarea.neo-inset,
+.auth-neo select.neo-inset {
+  color: #fafafa;
+  caret-color: #fafafa;
+}
+
+.auth-neo input.neo-inset:-webkit-autofill,
+.auth-neo input.neo-inset:-webkit-autofill:hover,
+.auth-neo input.neo-inset:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fafafa;
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light),
+    0 0 0 1000px var(--neo-bg) inset;
+  caret-color: #fafafa;
+  transition: background-color 99999s ease-out;
+}

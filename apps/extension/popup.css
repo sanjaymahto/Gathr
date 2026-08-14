@@ -1,0 +1,422 @@
+/* Match apps/web theme tokens + neumorphism.css */
+
+:root {
+  --color-surface: #e8eaef;
+  --color-surface-card: #e8eaef;
+  --color-surface-muted: #dde1e8;
+  --color-border: #d3d7e0;
+  --color-accent: #18181b;
+  --color-accent-muted: #5f6573;
+  --color-on-accent: #ffffff;
+  --color-danger-bg: #fef2f2;
+  --color-danger-text: #b91c1c;
+
+  --neo-bg: var(--color-surface);
+  --neo-light: #ffffff;
+  --neo-dark: #b8becc;
+  --neo-focus: color-mix(in srgb, var(--color-accent) 35%, transparent);
+
+  color-scheme: light;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'SF Pro Display',
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+
+/* Follow OS / Chrome appearance automatically */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #1a1c22;
+    --color-surface-card: #1a1c22;
+    --color-surface-muted: #242730;
+    --color-border: #343845;
+    --color-accent: #f4f4f5;
+    --color-accent-muted: #a1a6b3;
+    --color-on-accent: #18181b;
+    --color-danger-bg: #450a0a;
+    --color-danger-text: #fca5a5;
+
+    --neo-light: #3a3f4d;
+    --neo-dark: #0a0b0f;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/*
+  Chrome’s popup window is always rectangular — body border-radius is clipped by
+  the OS frame. Use an inset .shell so 10px radius is actually visible.
+*/
+html {
+  background: transparent;
+}
+
+body {
+  margin: 0;
+  width: 320px;
+  padding: 8px;
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell {
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow:
+    4px 4px 10px var(--neo-dark),
+    -4px -4px 10px var(--neo-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .shell {
+    box-shadow:
+      4px 4px 12px rgba(0, 0, 0, 0.65),
+      -3px -3px 10px rgba(58, 63, 77, 0.45);
+  }
+}
+
+.header {
+  padding: 16px 16px 4px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  box-shadow:
+    3px 3px 8px var(--neo-dark),
+    -3px -3px 8px var(--neo-light);
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: var(--color-accent-muted);
+}
+
+.panel {
+  padding: 12px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body[data-view='login'] #save-view,
+body[data-view='save'] #login-view {
+  display: none !important;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* —— Neumorphic primitives (from apps/web) —— */
+
+.neo {
+  border: 1px solid transparent;
+  background: var(--neo-bg);
+  box-shadow:
+    6px 6px 14px var(--neo-dark),
+    -6px -6px 14px var(--neo-light);
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.neo-sm {
+  border: 1px solid transparent;
+  background: var(--neo-bg);
+  box-shadow:
+    3px 3px 8px var(--neo-dark),
+    -3px -3px 8px var(--neo-light);
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.neo-inset {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light);
+  transition:
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.neo-press:active:not(:disabled) {
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light);
+  transform: translateY(0.5px);
+}
+
+.neo-focus:focus-visible {
+  outline: 2px solid var(--neo-focus);
+  outline-offset: 2px;
+}
+
+.neo-pill {
+  background: var(--neo-bg);
+  border: 1px solid transparent;
+  box-shadow:
+    inset 2px 2px 5px var(--neo-dark),
+    inset -2px -2px 5px var(--neo-light);
+}
+
+/* —— Form controls —— */
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-accent-muted);
+}
+
+input,
+select {
+  width: 100%;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  color: var(--color-accent);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input::placeholder {
+  color: var(--color-accent-muted);
+  opacity: 0.85;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+}
+
+input.neo-focus:focus,
+select.neo-focus:focus {
+  outline: 2px solid var(--neo-focus);
+  outline-offset: 2px;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-accent);
+  box-shadow:
+    inset 3px 3px 7px var(--neo-dark),
+    inset -3px -3px 7px var(--neo-light),
+    0 0 0 1000px var(--neo-bg) inset;
+  caret-color: var(--color-accent);
+}
+
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-accent-muted) 50%),
+    linear-gradient(135deg, var(--color-accent-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 28px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--color-accent);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+button.primary.neo,
+button.primary.neo-sm {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow:
+    5px 5px 12px var(--neo-dark),
+    -3px -3px 10px var(--neo-light);
+}
+
+button.primary.neo:hover:not(:disabled),
+button.primary.neo-sm:hover:not(:disabled) {
+  box-shadow:
+    6px 6px 14px var(--neo-dark),
+    -4px -4px 12px var(--neo-light);
+}
+
+button.primary.neo-press:active:not(:disabled) {
+  box-shadow:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.35),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.08);
+}
+
+button.secondary {
+  background: var(--neo-bg);
+  color: var(--color-accent);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--color-accent-muted);
+  font-weight: 500;
+  box-shadow: none;
+  padding-top: 2px;
+  padding-bottom: 0;
+}
+
+button.ghost:hover:not(:disabled) {
+  color: var(--color-accent);
+}
+
+button.compact {
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  flex: 1;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-line {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: var(--color-accent-muted);
+}
+
+.user-line strong {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.url {
+  margin: 0;
+  font-size: 0.7rem;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  color: var(--color-accent-muted);
+}
+
+.category-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.category-heading {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-accent-muted);
+}
+
+.link-btn {
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.new-category-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-category-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.muted {
+  color: var(--color-accent-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-text);
+  font-size: 0.75rem;
+}
+
+.error.neo-pill {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--color-danger-bg);
+  box-shadow: none;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.status.ok {
+  color: var(--color-accent);
+}
+
+.status.err {
+  color: var(--color-danger-text);
+}

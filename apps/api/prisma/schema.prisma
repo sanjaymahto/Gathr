@@ -1,0 +1,358 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SourceType {
+  RSS
+  WEBSITE
+  GITHUB
+  REDDIT
+  HACKER_NEWS
+  ARXIV
+  YOUTUBE
+  NEWSLETTER
+  MANUAL
+}
+
+enum SourceStatus {
+  ACTIVE
+  PAUSED
+  ERROR
+}
+
+/// How articles are extracted from a source.
+/// DIRECT  — each RSS/API item is an article
+/// DIGEST  — expand outbound links from newsletter issue HTML
+/// LISTING — scrape an archive/listing page for article URLs
+enum ExtractionMode {
+  DIRECT
+  DIGEST
+  LISTING
+}
+
+enum NotificationType {
+  ARTICLE_CLAP
+  ARTICLE_COMMENT
+  COMMENT_REPLY
+  NEW_FOLLOWER
+  FOLLOWED_USER_PUBLISHED
+  NEW_FEED_ARTICLES
+}
+
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  username              String?   @unique
+  name                  String?
+  bio                   String?   @db.Text
+  avatarUrl             String?   @db.Text
+  passwordHash          String
+  onboardingCompletedAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  categories              Category[]
+  sources                 Source[]
+  savedArticles           SavedArticle[]
+  favoriteArticles        FavoriteArticle[]
+  articleReads            UserArticleRead[]
+  articleClaps            ArticleClap[]
+  articleComments         ArticleComment[]
+  articleCommentLikes     ArticleCommentLike[]
+  preferences             UserPreference?
+  passwordResetTokens     PasswordResetToken[]
+  following               UserFollow[]    @relation("UserFollowing")
+  followers               UserFollow[]    @relation("UserFollowers")
+  notificationsReceived   Notification[]  @relation("NotificationRecipient")
+  notificationsActed      Notification[]  @relation("NotificationActor")
+  events                  UserEvent[]
+  behaviorProfile         UserBehaviorProfile?
+  dailyDigests            DailyDigest[]
+}
+
+/// Social follow graph: follower follows following.
+model UserFollow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followerId, createdAt(sort: Desc)])
+  @@index([followingId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model UserPreference {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interestedCategories String[] @default([])
+  mutedKeywords        String[] @default([])
+  mutedSourceIds       String[] @default([])
+  updatedAt            DateTime @updatedAt
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug      String
+  label     String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, slug])
+  @@index([userId])
+}
+
+model Source {
+  id                  String         @id @default(cuid())
+  userId              String
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                String
+  type                SourceType
+  url                 String
+  rssUrl              String?
+  category            String?
+  fetchFrequency      Int            @default(60)
+  articleTtlDays      Int?
+  extractionMode      ExtractionMode @default(DIRECT)
+  status              SourceStatus   @default(ACTIVE)
+  /// 0 = normal, 1 = boosted in For You ranking
+  boost               Int            @default(0)
+  consecutiveFailures Int            @default(0)
+  lastError           String?        @db.Text
+  lastFetchedAt       DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  articles Article[]
+
+  @@index([userId, status])
+}
+
+model Article {
+  id              String   @id @default(cuid())
+  sourceId        String
+  source          Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  title           String
+  url             String
+  canonicalUrl    String?
+  /// Shared across articles that cover the same story (per-user clustering).
+  storyGroupId    String?
+  content         String?  @db.Text
+  excerpt         String?  @db.Text
+  coverImage      String?  @db.Text
+  publishedAt     DateTime?
+  author          String?
+  category        String   @default("GENERAL")
+  tags            String[] @default([])
+  importanceScore Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  summary     ArticleSummary?
+  savedBy     SavedArticle[]
+  favoritedBy FavoriteArticle[]
+  readBy      UserArticleRead[]
+  claps       ArticleClap[]
+  comments    ArticleComment[]
+
+  @@unique([sourceId, url])
+  @@index([publishedAt(sort: Desc)])
+  @@index([importanceScore(sort: Desc)])
+  @@index([category])
+  @@index([canonicalUrl])
+  @@index([storyGroupId])
+}
+
+model ArticleSummary {
+  id           String   @id @default(cuid())
+  articleId    String   @unique
+  article      Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  summary      String   @db.Text
+  whyItMatters String   @db.Text
+  model        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SavedArticle {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  note      String?   @db.Text
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, articleId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model FavoriteArticle {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, articleId])
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model UserArticleRead {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId    String
+  article      Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  readProgress Int       @default(0)
+  openedAt     DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, articleId])
+  @@index([userId])
+}
+
+/// Claps: each user may clap 1–10 times on a published article.
+model ArticleClap {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  count     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, articleId])
+  @@index([articleId])
+}
+
+model ArticleComment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    ArticleComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   ArticleComment[] @relation("CommentReplies")
+  likes     ArticleCommentLike[]
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([articleId, createdAt])
+  @@index([parentId])
+  @@index([userId])
+}
+
+/// Binary like on a published-article comment (one per user).
+model ArticleCommentLike {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   ArticleComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@unique([userId, commentId])
+  @@index([commentId])
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  recipientId String
+  recipient   User             @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId     String?
+  actor       User?            @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  type        NotificationType
+  articleId   String?
+  commentId   String?
+  message     String
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([recipientId, createdAt(sort: Desc)])
+  @@index([recipientId, readAt])
+}
+
+enum UserEventType {
+  ARTICLE_OPENED
+  ARTICLE_PROGRESS
+  ARTICLE_SAVED
+  ARTICLE_UNSAVED
+  ARTICLE_FAVORITED
+  ARTICLE_UNFAVORITED
+  SEARCH
+  SOURCE_ADDED
+}
+
+model UserEvent {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      UserEventType
+  articleId String?
+  sourceId  String?
+  category  String?
+  /// Optional payload (e.g. { progress: 80 }, { query: "..." })
+  metadata  Json?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, type])
+  @@index([userId, sourceId])
+}
+
+model UserBehaviorProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// [{ sourceId, score }]
+  topSources    Json     @default("[]")
+  /// [{ category, score }]
+  topCategories Json     @default("[]")
+  /// length-24 array of hour weights 0–1
+  activeHours   Json     @default("[]")
+  eventCount    Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+model DailyDigest {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Calendar date at UTC midnight
+  date        DateTime
+  articleIds  String[] @default([])
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, date])
+  @@index([userId, date(sort: Desc)])
+}

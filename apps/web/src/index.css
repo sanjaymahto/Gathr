@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Cool clay base so soft raised/inset shadows can read */
+  --color-surface: #e8eaef;
+  --color-surface-card: #e8eaef;
+  --color-surface-muted: #dde1e8;
+  --color-border: #d3d7e0;
+  --color-accent: #18181b;
+  --color-accent-muted: #5f6573;
+  --color-on-accent: #ffffff;
+  --color-danger-bg: #fef2f2;
+  --color-danger-text: #b91c1c;
+  --color-warning-text: #b45309;
+  color-scheme: light;
+}
+
+.dark {
+  --color-surface: #1a1c22;
+  --color-surface-card: #1a1c22;
+  --color-surface-muted: #242730;
+  --color-border: #343845;
+  --color-accent: #f4f4f5;
+  --color-accent-muted: #a1a6b3;
+  --color-on-accent: #18181b;
+  --color-danger-bg: #450a0a;
+  --color-danger-text: #fca5a5;
+  --color-warning-text: #fcd34d;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-surface text-accent antialiased;
+}
+
+input,
+textarea,
+select {
+  @apply bg-surface-card text-accent;
+}
+
+input::placeholder,
+textarea::placeholder {
+  @apply text-accent-muted;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-accent);
+  box-shadow: 0 0 0 1000px var(--color-surface-card) inset;
+  caret-color: var(--color-accent);
+}
+
+/* Markdown article body (read view) */
+.gathr-markdown-body h1,
+.gathr-markdown-body h2,
+.gathr-markdown-body h3,
+.gathr-markdown-body h4 {
+  margin: 1.25em 0 0.5em;
+  color: var(--color-accent);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gathr-markdown-body h1 {
+  font-size: 1.5rem;
+}
+
+.gathr-markdown-body h2 {
+  font-size: 1.25rem;
+}
+
+.gathr-markdown-body h3 {
+  font-size: 1.1rem;
+}
+
+.gathr-markdown-body p,
+.gathr-markdown-body ul,
+.gathr-markdown-body ol,
+.gathr-markdown-body blockquote {
+  margin: 0.75em 0;
+  color: var(--color-accent-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.gathr-markdown-body ul,
+.gathr-markdown-body ol {
+  padding-left: 1.25rem;
+}
+
+.gathr-markdown-body ul {
+  list-style: disc;
+}
+
+.gathr-markdown-body ol {
+  list-style: decimal;
+}
+
+.gathr-markdown-body a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.gathr-markdown-body code {
+  border-radius: 0.25rem;
+  background: var(--color-surface-muted);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+}
+
+.gathr-markdown-body pre {
+  overflow-x: auto;
+  border-radius: 0.75rem;
+  background: var(--color-surface-muted);
+  padding: 1rem;
+}
+
+.gathr-markdown-body pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.gathr-markdown-body blockquote {
+  border-left: 3px solid var(--color-border);
+  padding-left: 1rem;
+}
+
+.gathr-markdown-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+}
+
+.gathr-markdown-body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.gathr-markdown-body thead,
+.gathr-markdown-body tbody,
+.gathr-markdown-body tr {
+  width: 100%;
+}
+
+.gathr-markdown-body th,
+.gathr-markdown-body td {
+  border: 1px solid var(--color-border);
+  padding: 0.55rem 0.75rem;
+  color: var(--color-accent-muted);
+  text-align: left;
+  vertical-align: top;
+}
+
+.gathr-markdown-body th {
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Nested comment thread connectors (curved L) */
+.comment-thread-curve {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-left: 1.5px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  border-bottom-left-radius: 0.625rem;
+}
+
+.comment-thread-stem {
+  pointer-events: none;
+  position: absolute;
+  top: 0.875rem;
+  bottom: 0;
+  left: 0;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--color-border) 85%, transparent);
+}

@@ -1,0 +1,16 @@
+{
+  "name": "gathr",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter @gathr/web --filter @gathr/api dev",
+    "dev:worker": "pnpm --filter @gathr/api dev:worker",
+    "build": "pnpm -r build",
+    "db:migrate": "pnpm --filter @gathr/api db:migrate",
+    "db:seed": "pnpm --filter @gathr/api db:seed",
+    "db:generate": "pnpm --filter @gathr/api db:generate"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@9.15.9"
+}

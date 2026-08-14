@@ -1,0 +1,130 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { MAX_CLAPS_PER_USER } from '@gathr/shared'
+import { cn } from '../../lib/utils'
+
+type ClapButtonProps = {
+  clapCount: number
+  viewerClapCount: number
+  isPending?: boolean
+  onClap: () => void
+  onUnclap: () => void
+}
+
+/** Clapping hands (Phosphor / SVG Repo style) */
+const CLAP_OUTLINE =
+  'M160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0ZM196.1,41a7.91,7.91,0,0,0,4.17,1.17,8,8,0,0,0,6.84-3.83l8-13.11a8,8,0,0,0-13.68-8.33l-8,13.1A8,8,0,0,0,196.1,41Zm47.51,12.59a8,8,0,0,0-10.08-5.16l-15.06,4.85a8,8,0,0,0,2.46,15.62,8.15,8.15,0,0,0,2.46-.39l15.05-4.85A8,8,0,0,0,243.61,53.55ZM217,97.58a80.22,80.22,0,0,1-10.22,94c-.34,1.73-.72,3.46-1.19,5.18A80.17,80.17,0,0,1,58.77,216L23.5,155a26,26,0,0,1,19.24-38.79l-3-5.2a26,26,0,0,1,19.2-38.78L58.24,71A26,26,0,0,1,95.47,36.53,26.06,26.06,0,0,1,140.3,37l12.26,21.2A26.07,26.07,0,0,1,195.81,61ZM109.07,55l0,0h0l25,43.17a26,26,0,0,1,17.33-10L126.42,45a10,10,0,1,0-17.35,10ZM72.12,63l6.46,11.17a26.05,26.05,0,0,1,17.32-10L89.45,53A10,10,0,1,0,72.12,63Zm111.54,81-20.22-35a10,10,0,0,0-17.74,9.25L158.3,140a8,8,0,0,1-13.87,8l-36.5-63A10,10,0,1,0,90.58,95l26.05,45a8,8,0,0,1-13.87,8L71,93h0l0,0a10,10,0,0,0-17.33,10l35.22,61A8,8,0,0,1,75,172L54.72,137a10,10,0,0,0-17.34,10l35.27,61a64.12,64.12,0,0,0,117.42-15.44A63.52,63.52,0,0,0,183.66,144Zm19.41-38.42L181.93,69A10,10,0,0,0,164.55,79l33,57.05A80.2,80.2,0,0,1,207,161.51,64.23,64.23,0,0,0,203.07,105.58Z'
+
+const CLAP_FILL =
+  'M188.87,65A18,18,0,0,0,157.62,83L133.36,41a18,18,0,0,0-31.22,18L96.4,49A18,18,0,0,0,65.18,67l3.34,5.77A26,26,0,0,0,39.74,111l3,5.2A26,26,0,0,0,23.5,155l35.27,61a80.14,80.14,0,0,0,149.52-39.57A71.92,71.92,0,0,0,210,101.58Zm1.2,127.56A64.12,64.12,0,0,1,72.65,208L37.38,147a10,10,0,0,1,17.34-10L75,172a8,8,0,0,0,13.87-8L53.62,103A10,10,0,0,1,71,93l31.81,55a8,8,0,0,0,13.87-8l-26-45a10,10,0,0,1,17.35-10l36.5,63a8,8,0,0,0,13.87-8l-12.6-21.75A10,10,0,0,1,163.44,109l20.22,35A63.52,63.52,0,0,1,190.07,192.57ZM160.22,24V8a8,8,0,0,1,16,0V24a8,8,0,0,1-16,0Zm33.22,6,8-13.1a8,8,0,0,1,13.68,8.33l-8,13.11a8,8,0,0,1-6.84,3.83A8,8,0,0,1,193.44,30Zm45,33.66-15.05,4.85a8.15,8.15,0,0,1-2.46.39,8,8,0,0,1-2.46-15.62l15.06-4.85a8,8,0,1,1,4.91,15.23Z'
+
+const ClapIcon = ({ filled }: { filled: boolean }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 256 256"
+    fill="currentColor"
+    className="h-5 w-5"
+    aria-hidden="true"
+  >
+    <path d={filled ? CLAP_FILL : CLAP_OUTLINE} />
+  </svg>
+)
+
+export const ClapButton = ({
+  clapCount,
+  viewerClapCount,
+  isPending,
+  onClap,
+  onUnclap,
+}: ClapButtonProps) => {
+  const holdTimer = useRef<number | null>(null)
+  const holdInterval = useRef<number | null>(null)
+  const viewerClapCountRef = useRef(viewerClapCount)
+  const hasClapped = viewerClapCount > 0
+  const atMax = viewerClapCount >= MAX_CLAPS_PER_USER
+
+  useEffect(() => {
+    viewerClapCountRef.current = viewerClapCount
+  }, [viewerClapCount])
+
+  const clearHold = useCallback(() => {
+    if (holdTimer.current) {
+      window.clearTimeout(holdTimer.current)
+      holdTimer.current = null
+    }
+    if (holdInterval.current) {
+      window.clearInterval(holdInterval.current)
+      holdInterval.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (atMax) clearHold()
+  }, [atMax, clearHold])
+
+  const handlePointerDown = () => {
+    if (isPending || atMax) return
+    onClap()
+    holdTimer.current = window.setTimeout(() => {
+      holdInterval.current = window.setInterval(() => {
+        if (viewerClapCountRef.current >= MAX_CLAPS_PER_USER) {
+          clearHold()
+          return
+        }
+        onClap()
+      }, 180)
+    }, 350)
+  }
+
+  const handlePointerUp = () => {
+    clearHold()
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        aria-label={
+          atMax
+            ? `Clapped ${viewerClapCount} times (maximum)`
+            : hasClapped
+              ? `Clap again (${viewerClapCount} of ${MAX_CLAPS_PER_USER})`
+              : 'Clap for this article'
+        }
+        aria-pressed={hasClapped}
+        tabIndex={0}
+        disabled={isPending || atMax}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        className={cn(
+          'neo-sm neo-press neo-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent select-none',
+          hasClapped && 'bg-accent text-on-accent',
+          (isPending || atMax) && 'opacity-60',
+        )}
+      >
+        <ClapIcon filled={hasClapped} />
+      </button>
+      <div className="min-w-0 text-sm">
+        <p className="font-medium text-accent">
+          {clapCount} {clapCount === 1 ? 'clap' : 'claps'}
+        </p>
+        {hasClapped ? (
+          <button
+            type="button"
+            aria-label="Remove your claps"
+            tabIndex={0}
+            onClick={onUnclap}
+            disabled={isPending}
+            className="text-xs text-accent-muted underline-offset-2 hover:underline disabled:opacity-50"
+          >
+            You clapped {viewerClapCount}
+            {atMax ? ' (max)' : ''} · Undo
+          </button>
+        ) : (
+          <p className="text-xs text-accent-muted">Hold to clap more</p>
+        )}
+      </div>
+    </div>
+  )
+}

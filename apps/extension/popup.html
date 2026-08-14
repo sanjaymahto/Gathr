@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gathr</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body data-view="login">
+    <div class="shell">
+      <header class="header">
+        <div class="brand-row">
+          <img class="brand-mark" src="icons/icon48.png" width="28" height="28" alt="" />
+          <div>
+            <div class="brand">Gathr</div>
+            <p class="tagline">Save pages to your reading hub</p>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section id="login-view" class="panel">
+          <form id="login-form" autocomplete="on">
+            <label>
+              Email
+              <input
+                id="email"
+                class="neo-inset neo-focus"
+                name="email"
+                type="email"
+                required
+                autocomplete="username"
+                placeholder="you@example.com"
+              />
+            </label>
+            <label>
+              Password
+              <input
+                id="password"
+                class="neo-inset neo-focus"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Password"
+              />
+            </label>
+            <button type="submit" id="login-btn" class="neo neo-press neo-focus primary">
+              Log in
+            </button>
+          </form>
+          <p id="login-error" class="error neo-pill" hidden></p>
+        </section>
+
+        <section id="save-view" class="panel">
+          <p class="user-line neo-pill">
+            Signed in as <strong id="user-email"></strong>
+          </p>
+          <p id="page-url" class="url muted" title=""></p>
+          <div class="category-block">
+            <div class="category-header">
+              <span class="category-heading">Category</span>
+              <button type="button" id="new-category-toggle" class="link-btn">
+                + New category
+              </button>
+            </div>
+            <select id="category-select" class="neo-inset neo-focus" aria-label="Bookmark category"></select>
+            <div id="new-category-form" class="new-category-form" hidden>
+              <input
+                id="new-category-label"
+                class="neo-inset neo-focus"
+                type="text"
+                maxlength="48"
+                placeholder="e.g. DevOps, Security"
+                aria-label="New category name"
+              />
+              <div class="new-category-actions">
+                <button type="button" id="create-category-btn" class="neo-sm neo-press neo-focus primary compact">
+                  Create
+                </button>
+                <button type="button" id="cancel-category-btn" class="neo-sm neo-press neo-focus secondary compact">
+                  Cancel
+                </button>
+              </div>
+              <p id="category-error" class="error" hidden></p>
+            </div>
+          </div>
+          <button type="button" id="save-btn" class="neo neo-press neo-focus primary">
+            Bookmark in Gathr
+          </button>
+          <p id="save-status" class="status" hidden></p>
+          <button type="button" id="logout-btn" class="ghost">Log out</button>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,224 @@
+/* Loaded after @mdxeditor/editor/style.css so these beat package defaults
+   (notably the hardcoded --basePageBg: white on the editor root). */
+
+.gathr-mdx-editor.mdxeditor {
+  --accentBase: var(--color-surface);
+  --accentBgSubtle: var(--color-surface-muted);
+  --accentBg: var(--color-surface-muted);
+  --accentBgHover: var(--color-border);
+  --accentBgActive: var(--color-border);
+  --accentLine: var(--color-border);
+  --accentBorder: var(--color-border);
+  --accentBorderHover: var(--color-accent-muted);
+  --accentSolid: var(--color-accent);
+  --accentSolidHover: var(--color-accent);
+  --accentText: var(--color-accent);
+  --accentTextContrast: var(--color-on-accent);
+
+  --basePageBg: transparent;
+  --baseBase: var(--color-surface);
+  --baseBgSubtle: var(--color-surface-muted);
+  --baseBg: var(--color-surface-muted);
+  --baseBgHover: var(--color-border);
+  --baseBgActive: var(--color-border);
+  --baseLine: var(--color-border);
+  --baseBorder: var(--color-border);
+  --baseBorderHover: var(--color-accent-muted);
+  --baseSolid: var(--color-accent-muted);
+  --baseSolidHover: var(--color-accent);
+  --baseText: var(--color-accent-muted);
+  --baseTextContrast: var(--color-accent);
+
+  color: var(--color-accent);
+  background: transparent;
+  font-family: inherit;
+}
+
+/* Notion-like chrome: floating toolbar, no box */
+.gathr-mdx-editor--notion.mdxeditor {
+  background: transparent;
+}
+
+.gathr-mdx-editor--notion .mdxeditor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface-card) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  color: var(--color-accent);
+}
+
+.gathr-mdx-editor .mdxeditor-toolbar {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+}
+
+.gathr-mdx-editor .mdxeditor-toolbar button,
+.gathr-mdx-editor .mdxeditor-toolbar [role='button'] {
+  color: var(--color-accent);
+}
+
+.gathr-mdx-editor .mdxeditor-toolbar svg {
+  color: currentColor;
+}
+
+.gathr-mdx-editor .mdxeditor-root-contenteditable,
+.gathr-mdx-content {
+  min-height: 50vh;
+  padding: 0.25rem 0 4rem;
+  color: var(--color-accent) !important;
+  background: transparent;
+  caret-color: var(--color-accent);
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+.gathr-mdx-content [data-placeholder],
+.gathr-mdx-editor .mdxeditor-root-contenteditable [data-placeholder] {
+  color: var(--color-accent-muted) !important;
+  opacity: 0.7;
+}
+
+.gathr-mdx-content h1,
+.gathr-mdx-content h2,
+.gathr-mdx-content h3,
+.gathr-mdx-content h4 {
+  color: var(--color-accent);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.gathr-mdx-content h1 {
+  font-size: 1.75rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.gathr-mdx-content h2 {
+  font-size: 1.4rem;
+  margin: 1.35rem 0 0.45rem;
+}
+
+.gathr-mdx-content h3 {
+  font-size: 1.2rem;
+  margin: 1.2rem 0 0.4rem;
+}
+
+.gathr-mdx-content p,
+.gathr-mdx-content li,
+.gathr-mdx-content blockquote {
+  color: var(--color-accent);
+}
+
+.gathr-mdx-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gathr-mdx-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+  border-radius: 0.5rem;
+}
+
+.gathr-mdx-content table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.gathr-mdx-content th,
+.gathr-mdx-content td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-accent);
+  vertical-align: top;
+}
+
+.gathr-mdx-content th {
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+
+.gathr-mdx-content blockquote {
+  margin: 1rem 0;
+  border-left: 3px solid var(--color-border);
+  padding-left: 1rem;
+  color: var(--color-accent-muted);
+}
+
+.gathr-mdx-content code {
+  border-radius: 0.25rem;
+  background: var(--color-surface-muted);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+}
+
+.gathr-mdx-editor [class*='codeMirrorWrapper'] {
+  margin: 1rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.gathr-mdx-editor [class*='codeMirrorToolbar'] {
+  background: var(--color-surface-card);
+  color: var(--color-accent);
+}
+
+.gathr-mdx-editor .cm-editor {
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
+.gathr-mdx-editor .cm-scroller {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+}
+
+.gathr-mdx-editor .cm-content,
+.gathr-mdx-editor .cm-line {
+  color: var(--color-accent);
+  caret-color: var(--color-accent);
+}
+
+.gathr-mdx-editor .cm-gutters {
+  background: transparent;
+  border-right: 1px solid var(--color-border);
+  color: var(--color-accent-muted);
+}
+
+.gathr-mdx-editor .cm-activeLine,
+.gathr-mdx-editor .cm-activeLineGutter {
+  background: color-mix(in srgb, var(--color-border) 45%, transparent);
+}
+
+/* Portaled popups (block type select, link dialog, image dialog) */
+.dark .mdxeditor-popup-container,
+.dark .mdxeditor-select-content,
+.dark-theme .mdxeditor-popup-container,
+.dark-theme .mdxeditor-select-content {
+  --basePageBg: var(--color-surface-card);
+  --baseBg: var(--color-surface-muted);
+  --baseBgSubtle: var(--color-surface-muted);
+  --baseBgHover: var(--color-border);
+  --baseBgActive: var(--color-border);
+  --baseBorder: var(--color-border);
+  --baseText: var(--color-accent-muted);
+  --baseTextContrast: var(--color-accent);
+  --accentSolid: var(--color-accent);
+  --accentTextContrast: var(--color-on-accent);
+  color: var(--color-accent);
+  background: var(--color-surface-card);
+  border-color: var(--color-border);
+}
